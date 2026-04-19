@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>비밀 포켓몬 생태 연구 일지</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #1e293b; /* 어두운 슬레이트/연구소 책상 느낌 */
+            background-image: radial-gradient(#334155 1px, transparent 1px);
+            background-size: 20px 20px;
+            font-family: 'Noto Serif KR', serif;
+        }
+        .font-mono { font-family: 'Space Mono', monospace; }
+        
+        /* 서류철(Folder) 디자인 */
+        .folder-tab {
+            width: 40%;
+            height: 24px;
+            background-color: #fef08a; /* 노란색 마닐라 폴더 색상 */
+            border-radius: 8px 8px 0 0;
+            border: 1px solid #ca8a04;
+            border-bottom: none;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);
+        }
+        .folder-body {
+            background-color: #fef08a;
+            border-radius: 0 8px 8px 8px;
+            border: 1px solid #ca8a04;
+            box-shadow: 2px 4px 8px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.5);
+            transition: all 0.3s ease;
+        }
+        .folder-container:hover .folder-body {
+            transform: translateY(-5px) rotate(-1deg);
+            box-shadow: 4px 8px 12px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.5);
+            cursor: pointer;
+        }
+
+        /* 클립보드 디자인 */
+        .clipboard-board {
+            background-color: #78350f; /* 짙은 나무색 */
+            background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png');
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .clipboard-clip {
+            background: linear-gradient(to bottom, #d1d5db, #9ca3af);
+            border: 2px solid #6b7280;
+            border-radius: 6px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.8);
+        }
+        .clipboard-paper {
+            background-color: #fafaf9;
+            background-image: repeating-linear-gradient(transparent, transparent 31px, #e5e7eb 31px, #e5e7eb 32px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* 사진 폴라로이드 효과 */
+        .polaroid {
+            background: white;
+            padding: 10px 10px 25px 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transform: rotate(-2deg);
+        }
+
+        /* 도장 효과 */
+        .stamp {
+            border: 3px solid #dc2626;
+            color: #dc2626;
+            font-weight: bold;
+            font-size: 1.5rem;
+            transform: rotate(-15deg);
+            display: inline-block;
+            padding: 0.25rem 1rem;
+            border-radius: 0.5rem;
+            opacity: 0.8;
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* 모달 애니메이션 */
+        .modal-enter { animation: modalIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .modal-leave { animation: modalOut 0.3s ease-in forwards; }
+        
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.8) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes modalOut {
+            from { opacity: 1; transform: scale(1) translateY(0); }
+            to { opacity: 0; transform: scale(0.9) translateY(20px); }
+        }
+
+        /* 스크롤바 숨기기 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 p-4 md:p-8">
+
+    <!-- 상단 헤더 -->
+    <header class="max-w-6xl mx-auto mb-10 text-center md:text-left flex flex-col md:flex-row justify-between items-end border-b border-slate-600 pb-4">
+        <div>
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-100 tracking-wider">
+                <i class="fa-solid fa-microscope mr-3 text-emerald-400"></i>제 7연구소 생태 데이터베이스
+            </h1>
+            <p class="text-slate-400 mt-2 font-mono text-sm">SECURE CONNECTION ESTABLISHED. ACCESS LEVEL: ANALYST.</p>
+        </div>
+        <div class="mt-4 md:mt-0 text-slate-300 font-mono text-sm">
+            Total Subjects: <span id="total-count" class="text-emerald-400 font-bold">0</span>
+        </div>
+    </header>
+
+    <!-- 메인 대시보드 (서류철 보관함) -->
+    <main class="max-w-6xl mx-auto">
+        <div class="mb-6 flex justify-between items-center bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+            <h2 class="text-xl text-slate-200 font-bold"><i class="fa-solid fa-folder-open mr-2 text-yellow-500"></i>기밀 서류함</h2>
+            <!-- 추가 버튼 (시각적 데모용) -->
+            <button onclick="alert('데이터베이스 쓰기 권한이 필요합니다. 관리자에게 문의하세요.')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded font-mono text-sm shadow-lg transition">
+                <i class="fa-solid fa-plus mr-1"></i> NEW FILE
+            </button>
+        </div>
+
+        <!-- 폴더 그리드 렌더링 영역 -->
+        <div id="folder-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <!-- JS로 폴더들이 이곳에 주입됩니다 -->
+        </div>
+    </main>
+
+    <!-- 모달: 클립보드 뷰어 -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <!-- 클립보드 전체 컨테이너 -->
+        <div id="clipboard" class="clipboard-board relative w-full max-w-2xl h-[85vh] md:h-[90vh] flex flex-col p-3 md:p-5 shadow-2xl transition-transform">
+            
+            <!-- 클립보드 금속 클립 -->
+            <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-4 w-32 md:w-48 h-12 clipboard-clip flex items-center justify-center z-20">
+                <div class="w-24 md:w-36 h-2 bg-gray-800 rounded-full opacity-20"></div>
+            </div>
+
+            <!-- 닫기 버튼 -->
+            <button onclick="closeModal()" class="absolute top-4 right-4 md:top-6 md:right-6 w-10 h-10 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center z-30 shadow-lg transition transform hover:scale-110">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <!-- 종이 부분 -->
+            <div class="clipboard-paper flex-1 rounded p-6 md:p-10 overflow-y-auto relative mt-4">
+                
+                <!-- 비밀 도장 (조건부 렌더링) -->
+                <div id="detail-stamp" class="absolute top-8 right-8 z-10 hidden">
+                    <span class="stamp">CLASSIFIED</span>
+                </div>
+
+                <!-- 헤더 영역 -->
+                <div class="border-b-2 border-slate-800 pb-4 mb-6 flex justify-between items-end">
+                    <div>
+                        <p class="font-mono text-sm text-slate-500 mb-1">Subject ID: <span id="detail-id" class="font-bold text-slate-800">#000</span></p>
+                        <h2 id="detail-name" class="text-3xl font-bold text-slate-900 tracking-tight">포켓몬 이름</h2>
+                        <p id="detail-category" class="text-lg text-slate-600 italic">분류</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="detail-status" class="inline-block px-3 py-1 bg-green-200 text-green-800 border border-green-400 font-mono text-xs rounded-full">상태</span>
+                    </div>
+                </div>
+
+                <!-- 내용 영역 -->
+                <div class="flex flex-col md:flex-row gap-8">
+                    <!-- 왼쪽: 사진 및 기본 정보 -->
+                    <div class="w-full md:w-1/3 flex flex-col items-center">
+                        <div class="polaroid mb-6 w-full max-w-[200px]">
+                            <img id="detail-image" src="" alt="Pokemon" class="w-full h-auto bg-slate-100">
+                        </div>
+                        
+                        <div class="w-full bg-slate-100 p-4 border border-slate-300 rounded text-sm font-mono">
+                            <p class="mb-2"><span class="text-slate-500">타입:</span> <br><span id="detail-type" class="font-bold"></span></p>
+                            <p class="mb-2"><span class="text-slate-500">위험도:</span> <br><span id="detail-risk" class="font-bold"></span></p>
+                            <p><span class="text-slate-500">최초발견:</span> <br><span id="detail-date" class="font-bold"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- 오른쪽: 연구 일지 텍스트 -->
+                    <div class="w-full md:w-2/3">
+                        <div class="mb-6">
+                            <h3 class="text-lg font-bold border-b border-slate-300 pb-1 mb-3 flex items-center"><i class="fa-solid fa-file-waveform mr-2 text-slate-500"></i> 관찰 요약</h3>
+                            <p id="detail-summary" class="text-slate-700 leading-relaxed font-serif"></p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-bold border-b border-slate-300 pb-1 mb-3 flex items-center"><i class="fa-solid fa-flask mr-2 text-slate-500"></i> 연구원 분석 노트</h3>
+                            <ul id="detail-notes" class="list-disc pl-5 text-slate-700 space-y-2 font-serif text-sm">
+                                <!-- JS에서 주입 -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-slate-300 text-center font-mono text-xs text-slate-400">
+                    REPORT COMPILED BY DEPT. OF POKEMON ECOLOGY
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 연구 데이터베이스 (분석가 관점의 데이터 구성)
+        const researchData = [
+            {
+                id: "001",
+                name: "이상해씨 (Bulbasaur)",
+                category: "씨앗 포켓몬",
+                type: "풀 / 독",
+                riskLevel: "Low (안전)",
+                status: "관찰 진행중",
+                discovered: "1996-02-27",
+                isClassified: false,
+                imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png",
+                summary: "등에 심어진 씨앗과 숙주(이상해씨) 간의 완벽한 식물학적 공생 관계를 보여주는 개체. 태어날 때부터 씨앗과 함께 성장하며, 광합성을 통해 얻은 에너지를 씨앗에 저장한다. 동물의 신경계와 식물의 관다발계가 어떻게 연결되어 있는지 밝히기 위한 핵심 연구 대상이다.",
+                notes: [
+                    "햇빛이 강한 날, 등 부분의 열 화상 측정 결과 주변 온도보다 3도 낮음 (광합성 반응열 흡수 추정).",
+                    "씨앗 내부에서 알 수 없는 독성 물질 합성이 관찰됨. 포식자로부터의 방어 기제로 판단.",
+                    "가설: 진화 시 씨앗의 무게가 증가함에 따라 사족 보행의 골격이 더욱 튼튼하게 발달할 것으로 예상됨."
+                ]
+            },
+            {
+                id: "025",
+                name: "피카츄 (Pikachu)",
+                category: "쥐 포켓몬",
+                type: "전기",
+                riskLevel: "Medium (취급 주의)",
+                status: "에너지 효율 분석중",
+                discovered: "1996-02-27",
+                isClassified: false,
+                imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+                summary: "뺨에 위치한 '전기 주머니(Electric Sacs)'를 통해 생체 에너지를 고압의 전기 에너지로 변환하는 포유류형 포켓몬. 꼬리를 어스(Earth)선처럼 사용하여 체내에 과잉 축적된 전기를 방전시킨다. 소형 원자로에 맞먹는 에너지 변환 효율의 비밀을 풀 수 있다면 인류의 에너지 문제를 해결할 수 있을 것이다.",
+                notes: [
+                    "수면 중 뺨의 전기 주머니에서 미세한 스파크가 지속적으로 발생 (충전 상태 유지 목적).",
+                    "여러 마리가 모여 있을 경우, 공명 현상으로 인해 국지적인 뇌우(Thunderstorm)를 유발할 수 있음 확인.",
+                    "주의: 화가 나거나 생명의 위협을 느낄 경우 순간 전압이 10만 볼트 이상으로 치솟음. 절연 장갑 필수."
+                ]
+            },
+            {
+                id: "137",
+                name: "폴리곤 (Porygon)",
+                category: "가상 포켓몬",
+                type: "노말",
+                riskLevel: "Unknown (변수 다수)",
+                status: "디지털 구조 분석중",
+                discovered: "1996-02-27",
+                isClassified: true,
+                imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/137.png",
+                summary: "실크주식회사(Silph Co.)에서 인공적으로 창조한, 디지털 코드로 이루어진 최초의 포켓몬. 호흡하지 않으며, 전산망을 자유롭게 이동할 수 있다. 어떻게 0과 1의 데이터가 질량을 가진 물리적 실체로 변환되는지에 대한 양자역학적 수수께끼를 품고 있다.",
+                notes: [
+                    "사이버 스페이스 침투 실험 성공. 복잡한 암호 체계도 우회하여 해킹 가능성 존재.",
+                    "물리적 타격을 받았을 때 세포가 파괴되는 것이 아니라 '코드의 결손(Glitch)' 형태로 데미지가 나타남.",
+                    "최근 시스템 업데이트 칩(업그레이드)을 통한 진화 가능성이 제기됨. 추가 예산 승인 요망."
+                ]
+            },
+            {
+                id: "150",
+                name: "뮤츠 (Mewtwo)",
+                category: "유전 포켓몬",
+                type: "에스퍼",
+                riskLevel: "EXTREME (접근 금지)",
+                status: "추적 실패",
+                discovered: "미상",
+                isClassified: true,
+                imageUrl: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png",
+                summary: "환상의 포켓몬 '뮤'의 유전자를 재조합하여 탄생한 인공 생명체. 전투 능력을 극한으로 끌어올리는 데 집중한 나머지, 생명체로서의 교감 능력은 결여되어 있고 극단적인 파괴 본능만 남았다. 현재 연구소를 파괴하고 탈주한 상태이다.",
+                notes: [
+                    "뇌파 측정 결과, 일반적인 에스퍼 타입 포켓몬의 300배를 상회하는 염동력 파장 감지.",
+                    "자가 치유 능력(재생력)이 비정상적으로 빠름. 세포 분열 속도가 물리 법칙을 위배함.",
+                    "경고: 발견 시 절대 교전하지 말고 즉시 상부(관동지방 연맹)에 보고할 것. 일반 몬스터볼로는 포획 불가."
+                ]
+            }
+        ];
+
+        // 초기화 및 렌더링
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('total-count').textContent = researchData.length;
+            renderFolders();
+        });
+
+        // 서류철(폴더) 생성 함수
+        function renderFolders() {
+            const grid = document.getElementById('folder-grid');
+            grid.innerHTML = '';
+
+            researchData.forEach(pokemon => {
+                const isClassifiedClass = pokemon.isClassified ? 'text-red-600' : 'text-slate-600';
+                
+                const folderHtml = `
+                    <div class="folder-container flex flex-col w-full h-48 relative" onclick="openModal('${pokemon.id}')">
+                        <div class="folder-tab relative z-10 flex items-center justify-center">
+                            <span class="text-[10px] font-mono text-amber-900 font-bold tracking-widest uppercase">ID ${pokemon.id}</span>
+                        </div>
+                        <div class="folder-body flex-1 relative z-20 p-4 flex flex-col justify-between overflow-hidden">
+                            ${pokemon.isClassified ? '<div class="absolute -right-4 top-4 rotate-45 bg-red-600 text-white text-[10px] font-bold px-6 py-1 shadow">TOP SECRET</div>' : ''}
+                            
+                            <div class="flex items-start gap-3">
+                                <div class="w-12 h-12 bg-white rounded-full border border-slate-300 p-1 flex-shrink-0 overflow-hidden shadow-sm">
+                                    <img src="${pokemon.imageUrl}" alt="${pokemon.name}" class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-lg leading-tight">${pokemon.name.split(' ')[0]}</h3>
+                                    <p class="text-xs font-mono text-slate-600">${pokemon.category}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4 border-t border-amber-600/30 pt-2 flex justify-between items-center text-xs font-mono">
+                                <span class="${isClassifiedClass} font-bold">${pokemon.riskLevel.split(' ')[0]}</span>
+                                <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded border border-amber-300">열람하기</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.insertAdjacentHTML('beforeend', folderHtml);
+            });
+        }
+
+        // 모달 열기 및 데이터 바인딩
+        function openModal(id) {
+            const pokemon = researchData.find(p => p.id === id);
+            if (!pokemon) return;
+
+            // 데이터 채우기
+            document.getElementById('detail-id').textContent = `#${pokemon.id}`;
+            document.getElementById('detail-name').textContent = pokemon.name;
+            document.getElementById('detail-category').textContent = pokemon.category;
+            
+            const statusEl = document.getElementById('detail-status');
+            statusEl.textContent = pokemon.status;
+            // 상태에 따른 색상 변경
+            if(pokemon.status.includes('탈주') || pokemon.status.includes('실패')) {
+                statusEl.className = "inline-block px-3 py-1 bg-red-200 text-red-800 border border-red-400 font-mono text-xs rounded-full animate-pulse";
+            } else {
+                statusEl.className = "inline-block px-3 py-1 bg-emerald-200 text-emerald-800 border border-emerald-400 font-mono text-xs rounded-full";
+            }
+
+            document.getElementById('detail-image').src = pokemon.imageUrl;
+            document.getElementById('detail-type').textContent = pokemon.type;
+            
+            const riskEl = document.getElementById('detail-risk');
+            riskEl.textContent = pokemon.riskLevel;
+            riskEl.className = pokemon.riskLevel.includes('EXTREME') ? 'font-bold text-red-600' : 'font-bold text-slate-800';
+
+            document.getElementById('detail-date').textContent = pokemon.discovered;
+            document.getElementById('detail-summary').textContent = pokemon.summary;
+
+            // 도장 표시 여부
+            const stamp = document.getElementById('detail-stamp');
+            if(pokemon.isClassified) {
+                stamp.classList.remove('hidden');
+            } else {
+                stamp.classList.add('hidden');
+            }
+
+            // 노트 채우기
+            const notesList = document.getElementById('detail-notes');
+            notesList.innerHTML = '';
+            pokemon.notes.forEach(note => {
+                const li = document.createElement('li');
+                li.textContent = note;
+                notesList.appendChild(li);
+            });
+
+            // 모달 애니메이션으로 보이기
+            const modal = document.getElementById('modal-overlay');
+            const clipboard = document.getElementById('clipboard');
+            
+            modal.classList.remove('hidden');
+            clipboard.classList.remove('modal-leave');
+            clipboard.classList.add('modal-enter');
+        }
+
+        // 모달 닫기
+        function closeModal() {
+            const modal = document.getElementById('modal-overlay');
+            const clipboard = document.getElementById('clipboard');
+            
+            clipboard.classList.remove('modal-enter');
+            clipboard.classList.add('modal-leave');
+            
+            // 애니메이션이 끝난 후 숨기기
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300); // CSS 애니메이션 시간과 일치
+        }
+
+        // 배경 클릭시 모달 닫기
+        document.getElementById('modal-overlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
